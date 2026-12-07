@@ -1,0 +1,62 @@
+name: Android APK
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "android/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test the permission core
+        run: ./gradlew -p core test --console=plain
+
+      - name: Build the APK
+        run: ./gradlew :app:assembleDebug --console=plain
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/mobile-qa-agent.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-qa-agent-apk
+          path: ${{ runner.temp }}/mobile-qa-agent.apk
+
+      # Publish the latest build of each push to one fixed release, so the phone always has one link to open.
+      - name: Publish to the "poc-latest" release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Latest proof-of-concept build: ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7} (run ${GITHUB_RUN_NUMBER}). Debug-signed; for testing only."
+          if gh release view poc-latest >/dev/null 2>&1; then
+            gh release edit poc-latest --notes "$notes"
+          else
+            gh release create poc-latest --prerelease --target "$GITHUB_SHA" --title "POC (latest build)" --notes "$notes"
+          fi
+          gh release upload poc-latest "$RUNNER_TEMP/mobile-qa-agent.apk" --clobber

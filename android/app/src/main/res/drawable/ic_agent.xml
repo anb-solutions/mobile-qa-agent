@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- A phone outline with a check mark. -->
+    <path
+        android:fillColor="#FF1A73E8"
+        android:pathData="M7,1h10a2,2 0,0 1,2 2v18a2,2 0,0 1,-2 2H7a2,2 0,0 1,-2 -2V3a2,2 0,0 1,2 -2zM7,4v16h10V4H7z" />
+    <path
+        android:fillColor="#FF1A73E8"
+        android:pathData="M10.6,15.2l-2.5,-2.5 1.1,-1.1 1.4,1.4 3.9,-3.9 1.1,1.1z" />
+</vector>

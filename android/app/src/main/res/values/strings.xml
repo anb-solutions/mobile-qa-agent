@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mobile QA Agent</string>
+    <string name="accessibility_label">Mobile QA Agent</string>
+    <string name="accessibility_description">Lets AI agents you connect read and operate only the apps you allow in Mobile QA Agent. Every app is off until you turn it on, and you can stop the agent at any time from its notification.</string>
+</resources>

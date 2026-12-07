@@ -1,0 +1,16 @@
+# Node
+node_modules/
+relay/dist/
+
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+
+# Secrets
+.env
+*.env
