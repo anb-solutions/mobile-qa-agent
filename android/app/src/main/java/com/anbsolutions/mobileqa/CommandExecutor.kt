@@ -1,9 +1,11 @@
 package com.anbsolutions.mobileqa
 
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.graphics.Bitmap
 import android.graphics.Path
 import android.os.Bundle
+import android.os.PowerManager
 import android.util.Base64
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
@@ -78,6 +80,19 @@ class CommandExecutor(
                 "Agent access is paused: notifications for Mobile QA Agent are off on the phone, so its owner " +
                     "could not see agent activity. Ask the owner to turn them on.",
             )
+        }
+
+        // Agents never unlock the phone or act behind the lock screen; say so plainly instead of
+        // a generic refusal, so the agent can ask the owner.
+        if (action != Action.LIST_APPS) {
+            val power = service.getSystemService(PowerManager::class.java)
+            val keyguard = service.getSystemService(KeyguardManager::class.java)
+            if (!power.isInteractive) {
+                throw Refused("The phone's screen is off. Ask the owner to turn it on and unlock it, then retry.")
+            }
+            if (keyguard.isKeyguardLocked) {
+                throw Refused("The phone is locked. Agents cannot unlock it; ask the owner to unlock it, then retry.")
+            }
         }
 
         val policy = prefs.policy
